@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowPlan — Your Productivity & Finance Hub</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg: #0d0f14;
+            --bg2: #13161e;
+            --bg3: #1a1e28;
+            --bg4: #222738;
+            --border: rgba(255, 255, 255, 0.07);
+            --border2: rgba(255, 255, 255, 0.13);
+            --text: #e8eaf0;
+            --muted: #7c8099;
+            --accent: #6c8eff;
+            --accent2: #a78bfa;
+            --green: #34d399;
+            --amber: #fbbf24;
+            --red: #f87171;
+            --pink: #f472b6;
+            --teal: #2dd4bf;
+            --font-display: 'DM Serif Display', Georgia, serif;
+            --font-body: 'DM Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --radius: 14px;
+            --radius-sm: 8px;
+            --shadow: 0 4px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html,
+        body {
+            height: 100%;
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 15px;
+            line-height: 1.6;
+            overflow-x: hidden
+        }
+
+        /* ─── NOISE TEXTURE ─── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0
+        }
+
+        /* ─── AUTH SCREEN ─── */
+        #auth-screen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            background: var(--bg)
+        }
+
+        .auth-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(108, 142, 255, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%)
+        }
+
+        .auth-card {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow)
+        }
+
+        .auth-logo {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            color: var(--text);
+            margin-bottom: .3rem;
+            letter-spacing: -0.5px
+        }
+
+        .auth-logo span {
+            color: var(--accent);
+            font-style: italic
+        }
+
+        .auth-sub {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 2rem
+        }
+
+        .auth-tabs {
+            display: flex;
+            background: var(--bg3);
+            border-radius: var(--radius-sm);
+            padding: 4px;
+            margin-bottom: 1.5rem
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 7px;
+            text-align: center;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--muted);
+            transition: all .2s
+        }
+
+        .auth-tab.active {
+            background: var(--bg4);
+            color: var(--text)
+        }
+
+        .field {
+            margin-bottom: 1rem
+        }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 5px;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            font-weight: 500
+        }
+
+        .field input {
+            width: 100%;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 14px;
+            outline: none;
+            transition: border .2s
+        }
+
+        .field input:focus {
+            border-color: var(--accent)
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-body);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity .2s;
+            margin-top: .5rem
+        }
+
+        .auth-btn:hover {
+            opacity: .9
+        }
+
+        .auth-err {
+            color: var(--red);
+            font-size: 12px;
+            margin-top: .5rem;
+            display: none
+        }
+
+        .otp-row {
+            display: flex;
+            gap: 8px
+        }
+
+        .otp-row input {
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 1.2rem;
+            padding: 10px 0;
+            letter-spacing: 2px
+        }
+
+        /* ─── APP SHELL ─── */
+        #app {
+            display: none;
+            height: 100vh;
+            flex-direction: column
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            padding: 0 1.5rem;
+            height: 58px;
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100
+        }
+
+        .topbar-logo {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            letter-spacing: -0.5px;
+            color: var(--text);
+            flex-shrink: 0
+        }
+
+        .topbar-logo span {
+            color: var(--accent);
+            font-style: italic
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            flex: 1;
+            overflow-x: auto;
+            scrollbar-width: none
+        }
+
+        .nav-tabs::-webkit-scrollbar {
+            display: none
+        }
+
+        .nav-tab {
+            padding: 6px 15px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            color: var(--muted);
+            transition: all .2s;
+            border: none;
+            background: none
+        }
+
+        .nav-tab:hover {
+            color: var(--text);
+            background: var(--bg3)
+        }
+
+        .nav-tab.active {
+            background: var(--bg3);
+            color: var(--text);
+            border: 1px solid var(--border2)
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            padding: 5px 14px 5px 8px;
+            cursor: pointer;
+            flex-shrink: 0
+        }
+
+        .user-avatar {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: #fff
+        }
+
+        .user-name {
+            font-size: 12px;
+            font-weight: 500
+        }
+
+        .main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%
+        }
+
+        .section {
+            display: none
+        }
+
+        .section.active {
+            display: block
+        }
+
+        /* ─── CARDS ─── */
+        .card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1rem
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            margin-bottom: 1rem
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px
+        }
+
+        .metric-card {
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 1rem 1.2rem
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            margin-bottom: 4px
+        }
+
+        .metric-val {
+            font-size: 1.6rem;
+            font-family: var(--font-display);
+            letter-spacing: -1px
+        }
+
+        /* ─── FORM ─── */
+        .form-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: flex-end
+        }
+
+        .fg {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+            min-width: 110px
+        }
+
+        .fg label {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            font-weight: 500
+        }
+
+        .fg input,
+        .fg select,
+        .fg textarea {
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 8px 12px;
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 13px;
+            outline: none;
+            transition: border .2s;
+            width: 100%
+        }
+
+        .fg input:focus,
+        .fg select:focus,
+        .fg textarea:focus {
+            border-color: var(--accent)
+        }
+
+        .fg textarea {
+            resize: vertical;
+            min-height: 60px
+        }
+
+        .fg select option {
+            background: var(--bg2)
+        }
+
+        .btn {
+            padding: 8px 18px;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-body);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all .2s;
+            white-space: nowrap
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #fff
+        }
+
+        .btn-accent:hover {
+            opacity: .85
+        }
+
+        .btn-green {
+            background: rgba(52, 211, 153, .15);
+            color: var(--green);
+            border: 1px solid rgba(52, 211, 153, .3)
+        }
+
+        .btn-green:hover {
+            background: rgba(52, 211, 153, .25)
+        }
+
+        .btn-red {
+            background: rgba(248, 113, 113, .12);
+            color: var(--red);
+            border: 1px solid rgba(248, 113, 113, .3);
+            font-size: 11px;
+            padding: 4px 10px
+        }
+
+        .btn-ghost {
+            background: var(--bg3);
+            color: var(--text);
+            border: 1px solid var(--border)
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--border2)
+        }
+
+        /* ─── TIMETABLE ─── */
+        .tt-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px
+        }
+
+        .tt-table th {
+            padding: 6px 8px;
+            background: var(--bg3);
+            font-weight: 500;
+            text-align: left;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 11px
+        }
+
+        .tt-table td {
+            padding: 4px 6px;
+            border: 1px solid var(--border);
+            vertical-align: top;
+            min-width: 70px
+        }
+
+        .tt-table td.tcol {
+            color: var(--muted);
+            font-size: 10px;
+            white-space: nowrap;
+            background: var(--bg3);
+            font-family: var(--font-mono)
+        }
+
+        .slot {
+            border-radius: 4px;
+            padding: 3px 7px;
+            font-size: 10px;
+            margin: 1px 0;
+            cursor: pointer;
+            font-weight: 500
+        }
+
+        .c-work {
+            background: rgba(108, 142, 255, .18);
+            color: #a5bcff
+        }
+
+        .c-personal {
+            background: rgba(52, 211, 153, .15);
+            color: #6ee7b7
+        }
+
+        .c-health {
+            background: rgba(251, 191, 36, .15);
+            color: #fcd34d
+        }
+
+        .c-learning {
+            background: rgba(167, 139, 250, .18);
+            color: #c4b5fd
+        }
+
+        .c-break {
+            background: rgba(124, 128, 153, .15);
+            color: #a8aab8
+        }
+
+        /* ─── GOALS ─── */
+        .goal-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .goal-row:last-child {
+            border-bottom: none
+        }
+
+        .goal-cb {
+            width: 17px;
+            height: 17px;
+            cursor: pointer;
+            accent-color: var(--accent);
+            flex-shrink: 0
+        }
+
+        .goal-txt {
+            flex: 1;
+            font-size: 13px
+        }
+
+        .goal-txt.done {
+            text-decoration: line-through;
+            color: var(--muted)
+        }
+
+        .cat-pill {
+            font-size: 10px;
+            padding: 2px 9px;
+            border-radius: 20px;
+            font-weight: 600
+        }
+
+        .pill-work {
+            background: rgba(108, 142, 255, .18);
+            color: #a5bcff
+        }
+
+        .pill-personal {
+            background: rgba(52, 211, 153, .15);
+            color: #6ee7b7
+        }
+
+        .pill-health {
+            background: rgba(251, 191, 36, .15);
+            color: #fcd34d
+        }
+
+        .pill-learning {
+            background: rgba(167, 139, 250, .18);
+            color: #c4b5fd
+        }
+
+        .progress-track {
+            height: 5px;
+            background: var(--bg4);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 8px
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            transition: width .4s
+        }
+
+        /* ─── DAY TRACKER ─── */
+        .day-badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 2px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all .2s
+        }
+
+        .day-badge.sel {
+            background: rgba(108, 142, 255, .2);
+            color: var(--accent);
+            border-color: rgba(108, 142, 255, .4)
+        }
+
+        .day-badge:not(.sel) {
+            background: var(--bg3);
+            color: var(--muted)
+        }
+
+        .mood-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 6px
+        }
+
+        .mood-btn {
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            font-size: 12px;
+            background: var(--bg3);
+            color: var(--muted);
+            font-family: var(--font-body);
+            transition: all .2s
+        }
+
+        .mood-btn.active {
+            border-color: var(--accent);
+            background: rgba(108, 142, 255, .15);
+            color: var(--accent)
+        }
+
+        .range-row {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .range-row input[type=range] {
+            flex: 1;
+            accent-color: var(--accent)
+        }
+
+        .range-val {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            color: var(--accent);
+            min-width: 30px;
+            text-align: right
+        }
+
+        .day-log-block {
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            margin-bottom: 8px
+        }
+
+        .day-log-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px
+        }
+
+        .day-log-title {
+            font-size: 13px;
+            font-weight: 600
+        }
+
+        .day-chips {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            font-size: 11px
+        }
+
+        .day-chip {
+            padding: 2px 10px;
+            border-radius: 10px;
+            background: var(--bg4);
+            color: var(--muted)
+        }
+
+        /* ─── EXPENSE TRACKER ─── */
+        .exp-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 0;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .exp-row:last-child {
+            border-bottom: none
+        }
+
+        .exp-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0
+        }
+
+        .exp-info {
+            flex: 1
+        }
+
+        .exp-name {
+            font-size: 13px;
+            font-weight: 500
+        }
+
+        .exp-meta {
+            font-size: 11px;
+            color: var(--muted)
+        }
+
+        .exp-amt {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--red)
+        }
+
+        .exp-inc {
+            color: var(--green) !important
+        }
+
+        .cat-bar-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px
+        }
+
+        .cat-bar-label {
+            font-size: 12px;
+            min-width: 90px;
+            color: var(--muted)
+        }
+
+        .cat-bar-track {
+            flex: 1;
+            height: 6px;
+            background: var(--bg4);
+            border-radius: 3px;
+            overflow: hidden
+        }
+
+        .cat-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width .4s
+        }
+
+        .cat-bar-val {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            min-width: 55px;
+            text-align: right;
+            color: var(--text)
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 600
+        }
+
+        .budget-track {
+            height: 8px;
+            background: var(--bg4);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 6px
+        }
+
+        .budget-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width .4s
+        }
+
+        .connect-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: border .2s;
+            width: 100%;
+            margin-bottom: 8px
+        }
+
+        .connect-btn:hover {
+            border-color: var(--border2)
+        }
+
+        .connect-icon {
+            font-size: 20px
+        }
+
+        .connect-info {
+            flex: 1
+        }
+
+        .connect-name {
+            font-size: 13px;
+            font-weight: 600
+        }
+
+        .connect-desc {
+            font-size: 11px;
+            color: var(--muted)
+        }
+
+        .connect-status {
+            font-size: 11px;
+            font-weight: 600
+        }
+
+        .conn {
+            color: var(--green)
+        }
+
+        .disconn {
+            color: var(--muted)
+        }
+
+        /* ─── REPORT MODAL ─── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 500;
+            display: none
+        }
+
+        .modal-overlay.show {
+            display: flex
+        }
+
+        .modal {
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: 20px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto
+        }
+
+        .modal-title {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            margin-bottom: .3rem
+        }
+
+        .modal-sub {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 1.5rem
+        }
+
+        .report-preview {
+            background: var(--bg3);
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+            white-space: pre-wrap
+        }
+
+        .modal-btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        /* ─── CHART ─── */
+        .chart-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto
+        }
+
+        /* ─── ANIMATIONS ─── */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .section.active>* {
+            animation: fadeUp .3s ease both
+        }
+
+        .section.active>*:nth-child(2) {
+            animation-delay: .05s
+        }
+
+        .section.active>*:nth-child(3) {
+            animation-delay: .1s
+        }
+
+        /* ─── TOAST ─── */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius-sm);
+            padding: 10px 18px;
+            font-size: 13px;
+            z-index: 9999;
+            transform: translateY(60px);
+            opacity: 0;
+            transition: all .3s;
+            pointer-events: none
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1
+        }
+
+        .toast.success {
+            border-color: rgba(52, 211, 153, .4);
+            color: var(--green)
+        }
+
+        .toast.error {
+            border-color: rgba(248, 113, 113, .4);
+            color: var(--red)
+        }
+
+        /* ─── SCROLLBAR ─── */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg4);
+            border-radius: 3px
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @media(max-width:600px) {
+            .main {
+                padding: 1rem
+            }
+
+            .card {
+                padding: 1rem
+            }
+
+            .metric-val {
+                font-size: 1.3rem
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ════════ AUTH SCREEN ════════ -->
+    <div id="auth-screen">
+        <div class="auth-glow"></div>
+        <div class="auth-card">
+            <div class="auth-logo">Flow<span>Plan</span></div>
+            <div class="auth-sub">Your productivity & finance hub</div>
+
+            <div class="auth-tabs">
+                <div class="auth-tab active" onclick="switchAuthTab('login',this)">Sign in</div>
+                <div class="auth-tab" onclick="switchAuthTab('register',this)">Register</div>
+            </div>
+
+            <!-- LOGIN -->
+            <div id="auth-login">
+                <div class="field"><label>Email</label><input type="email" id="l-email" placeholder="you@email.com"
+                        autocomplete="email"></div>
+                <div class="field"><label>Password</label><input type="password" id="l-pass" placeholder="••••••••"
+                        autocomplete="current-password"></div>
+                <div id="l-otp-box" style="display:none">
+                    <div class="field"><label>OTP sent to your email/phone</label>
+                        <div class="otp-row"><input type="text" id="l-otp" maxlength="6" placeholder="6-digit OTP">
+                        </div>
+                    </div>
+                </div>
+                <div class="auth-err" id="l-err"></div>
+                <button class="auth-btn" id="l-btn" onclick="doLogin()">Continue</button>
+            </div>
+
+            <!-- REGISTER -->
+            <div id="auth-register" style="display:none">
+                <div class="field"><label>Full name</label><input type="text" id="r-name" placeholder="Aarav Sharma">
+                </div>
+                <div class="field"><label>Email</label><input type="email" id="r-email" placeholder="you@email.com">
+                </div>
+                <div class="field"><label>Phone (optional)</label><input type="tel" id="r-phone"
+                        placeholder="+91 98765 43210"></div>
+                <div class="field"><label>Password</label><input type="password" id="r-pass" placeholder="Min 6 chars">
+                </div>
+                <div class="field"><label>Monthly budget (₹)</label><input type="number" id="r-budget"
+                        placeholder="15000"></div>
+                <div class="auth-err" id="r-err"></div>
+                <button class="auth-btn" onclick="doRegister()">Create account</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════ APP ════════ -->
+    <div id="app">
+        <div class="topbar">
+            <div class="topbar-logo">Flow<span>Plan</span></div>
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="switchTab('dashboard',this)">Dashboard</button>
+                <button class="nav-tab" onclick="switchTab('timetable',this)">Timetable</button>
+                <button class="nav-tab" onclick="switchTab('goals',this)">Goals</button>
+                <button class="nav-tab" onclick="switchTab('daytracker',this)">Day Log</button>
+                <button class="nav-tab" onclick="switchTab('expenses',this)">Expenses</button>
+                <button class="nav-tab" onclick="switchTab('report',this)">Reports</button>
+            </div>
+            <div class="user-pill" onclick="doLogout()">
+                <div class="user-avatar" id="topbar-avatar">?</div>
+                <div class="user-name" id="topbar-name">—</div>
+            </div>
+        </div>
+
+        <div class="main">
+
+            <!-- ─── DASHBOARD ─── -->
+            <div class="section active" id="sec-dashboard">
+                <div style="margin-bottom:1.5rem">
+                    <div style="font-family:var(--font-display);font-size:1.8rem;letter-spacing:-1px"
+                        id="dash-greeting">Good morning!</div>
+                    <div style="color:var(--muted);font-size:13px" id="dash-date"></div>
+                </div>
+                <div class="grid-4" style="margin-bottom:1rem">
+                    <div class="metric-card">
+                        <div class="metric-label">Goals done</div>
+                        <div class="metric-val" id="d-goals" style="color:var(--accent)">0/0</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Focus today</div>
+                        <div class="metric-val" id="d-focus" style="color:var(--green)">0h</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Spent today</div>
+                        <div class="metric-val" id="d-spent" style="color:var(--red)">₹0</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Budget left</div>
+                        <div class="metric-val" id="d-budget" style="color:var(--amber)">₹0</div>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title">Today's schedule</div>
+                        <div id="d-schedule" style="font-size:13px;color:var(--muted)">No blocks for today yet.</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Quick add expense</div>
+                        <div class="fg" style="margin-bottom:8px"><label>Amount (₹)</label><input type="number"
+                                id="q-amt" placeholder="0.00"></div>
+                        <div class="fg" style="margin-bottom:8px"><label>Description</label><input type="text"
+                                id="q-desc" placeholder="Lunch, Uber..."></div>
+                        <div class="fg" style="margin-bottom:10px"><label>Category</label>
+                            <select id="q-cat">
+                                <option value="food">🍽 Food & Dining</option>
+                                <option value="transport">🚗 Transport</option>
+                                <option value="shopping">🛍 Shopping</option>
+                                <option value="health">💊 Health</option>
+                                <option value="bills">💡 Bills & Utilities</option>
+                                <option value="entertainment">🎬 Entertainment</option>
+                                <option value="other">📦 Other</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-accent" onclick="quickAddExp()">Add expense</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── TIMETABLE ─── -->
+            <div class="section" id="sec-timetable">
+                <div class="card">
+                    <div class="card-title">Add time block</div>
+                    <div class="form-row" style="margin-bottom:10px">
+                        <div class="fg"><label>Day</label><select id="tt-day">
+                                <option>Monday</option>
+                                <option>Tuesday</option>
+                                <option>Wednesday</option>
+                                <option>Thursday</option>
+                                <option>Friday</option>
+                                <option>Saturday</option>
+                                <option>Sunday</option>
+                            </select></div>
+                        <div class="fg"><label>Start</label><input type="time" id="tt-s" value="08:00"></div>
+                        <div class="fg"><label>End</label><input type="time" id="tt-e" value="09:00"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="fg" style="flex:2"><label>Task</label><input type="text" id="tt-task"
+                                placeholder="Deep work, Team meeting..."></div>
+                        <div class="fg"><label>Category</label><select id="tt-cat">
+                                <option value="work">Work</option>
+                                <option value="personal">Personal</option>
+                                <option value="health">Health</option>
+                                <option value="learning">Learning</option>
+                                <option value="break">Break</option>
+                            </select></div>
+                        <button class="btn btn-accent" onclick="addBlock()" style="margin-bottom:1px">+ Add</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Weekly timetable <span
+                            style="font-weight:400;color:var(--muted);font-size:10px">(click a block to remove)</span>
+                    </div>
+                    <div style="overflow-x:auto">
+                        <table class="tt-table" id="tt-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Mon</th>
+                                    <th>Tue</th>
+                                    <th>Wed</th>
+                                    <th>Thu</th>
+                                    <th>Fri</th>
+                                    <th>Sat</th>
+                                    <th>Sun</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tt-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── GOALS ─── -->
+            <div class="section" id="sec-goals">
+                <div class="card">
+                    <div class="card-title">Add goal</div>
+                    <div class="form-row">
+                        <div class="fg" style="flex:2"><label>Goal</label><input type="text" id="g-txt"
+                                placeholder="Read 30 min daily, Ship feature..."></div>
+                        <div class="fg"><label>Category</label><select id="g-cat">
+                                <option value="work">Work</option>
+                                <option value="personal">Personal</option>
+                                <option value="health">Health</option>
+                                <option value="learning">Learning</option>
+                            </select></div>
+                        <div class="fg"><label>Day</label><select id="g-day">
+                                <option>Monday</option>
+                                <option>Tuesday</option>
+                                <option>Wednesday</option>
+                                <option>Thursday</option>
+                                <option>Friday</option>
+                                <option>Saturday</option>
+                                <option>Sunday</option>
+                                <option value="daily">Every day</option>
+                            </select></div>
+                        <button class="btn btn-accent" onclick="addGoal()" style="margin-bottom:1px">+ Add</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Progress overview</div>
+                    <div class="grid-3">
+                        <div class="metric-card">
+                            <div class="metric-label">Total</div>
+                            <div class="metric-val" id="gm-total" style="color:var(--text)">0</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Done</div>
+                            <div class="metric-val" id="gm-done" style="color:var(--green)">0</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Rate</div>
+                            <div class="metric-val" id="gm-rate" style="color:var(--accent)">0%</div>
+                        </div>
+                    </div>
+                    <div class="progress-track" style="margin-top:12px">
+                        <div class="progress-fill" id="g-bar" style="width:0%"></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">My goals</div>
+                    <div id="goal-list">
+                        <div style="color:var(--muted);font-size:13px;text-align:center;padding:24px">No goals yet.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── DAY TRACKER ─── -->
+            <div class="section" id="sec-daytracker">
+                <div class="card">
+                    <div class="card-title">Select day</div>
+                    <div id="day-badges">
+                        <span class="day-badge sel" onclick="selDay('Monday',this)">Mon</span>
+                        <span class="day-badge" onclick="selDay('Tuesday',this)">Tue</span>
+                        <span class="day-badge" onclick="selDay('Wednesday',this)">Wed</span>
+                        <span class="day-badge" onclick="selDay('Thursday',this)">Thu</span>
+                        <span class="day-badge" onclick="selDay('Friday',this)">Fri</span>
+                        <span class="day-badge" onclick="selDay('Saturday',this)">Sat</span>
+                        <span class="day-badge" onclick="selDay('Sunday',this)">Sun</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title" id="dt-title">Monday — Log</div>
+                    <div style="margin-bottom:1rem">
+                        <div
+                            style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">
+                            Mood</div>
+                        <div class="mood-row" id="mood-row">
+                            <button class="mood-btn" onclick="setMood('Excellent',this)">Excellent</button>
+                            <button class="mood-btn" onclick="setMood('Good',this)">Good</button>
+                            <button class="mood-btn" onclick="setMood('Neutral',this)">Neutral</button>
+                            <button class="mood-btn" onclick="setMood('Low',this)">Low</button>
+                            <button class="mood-btn" onclick="setMood('Tired',this)">Tired</button>
+                        </div>
+                    </div>
+                    <div class="grid-2" style="margin-bottom:1rem">
+                        <div class="fg"><label>Focus hours</label>
+                            <div class="range-row"><input type="range" id="dt-focus" min="0" max="12" step="1" value="0"
+                                    oninput="document.getElementById('dt-fout').textContent=this.value+'h'"><span
+                                    class="range-val" id="dt-fout">0h</span></div>
+                        </div>
+                        <div class="fg"><label>Energy (1–10)</label>
+                            <div class="range-row"><input type="range" id="dt-energy" min="1" max="10" step="1"
+                                    value="5" oninput="document.getElementById('dt-eout').textContent=this.value"><span
+                                    class="range-val" id="dt-eout">5</span></div>
+                        </div>
+                    </div>
+                    <div class="fg" style="margin-bottom:10px"><label>Top wins today</label><textarea id="dt-wins"
+                            placeholder="1. Finished report&#10;2. 30min run&#10;3. Called client"></textarea></div>
+                    <div class="fg" style="margin-bottom:12px"><label>Reflections</label><textarea id="dt-notes"
+                            placeholder="What would you do differently?"></textarea></div>
+                    <div style="display:flex;gap:8px"><button class="btn btn-green" onclick="saveDay()">Save
+                            log</button>
+                        <div id="dt-saved" style="font-size:12px;color:var(--green);align-self:center;display:none">✓
+                            Saved!</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">All logs</div>
+                    <div id="all-logs">
+                        <div style="color:var(--muted);font-size:13px;text-align:center;padding:24px">No logs yet.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── EXPENSES ─── -->
+            <div class="section" id="sec-expenses">
+                <!-- Payment apps -->
+                <div class="card">
+                    <div class="card-title">Connected payment apps</div>
+                    <div id="pay-apps">
+                        <div class="connect-btn" onclick="toggleConn('upi')">
+                            <div class="connect-icon">📱</div>
+                            <div class="connect-info">
+                                <div class="connect-name">UPI / GPay / PhonePe</div>
+                                <div class="connect-desc">Auto-sync UPI transactions</div>
+                            </div>
+                            <div class="connect-status disconn" id="conn-upi">Not connected</div>
+                        </div>
+                        <div class="connect-btn" onclick="toggleConn('bank')">
+                            <div class="connect-icon">🏦</div>
+                            <div class="connect-info">
+                                <div class="connect-name">Net Banking (SMS)</div>
+                                <div class="connect-desc">Parse bank SMS alerts</div>
+                            </div>
+                            <div class="connect-status disconn" id="conn-bank">Not connected</div>
+                        </div>
+                        <div class="connect-btn" onclick="toggleConn('card')">
+                            <div class="connect-icon">💳</div>
+                            <div class="connect-info">
+                                <div class="connect-name">Credit / Debit Card</div>
+                                <div class="connect-desc">Track card spends</div>
+                            </div>
+                            <div class="connect-status disconn" id="conn-card">Not connected</div>
+                        </div>
+                    </div>
+                    <div style="font-size:11px;color:var(--muted);margin-top:8px">⚠ In a real deployment, these connect
+                        via bank APIs or SMS listeners. Here, click to simulate connection and auto-import demo
+                        transactions.</div>
+                </div>
+
+                <!-- Budget & Overview -->
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title">Monthly budget</div>
+                        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+                            <input type="number" id="bgt-input" placeholder="Enter budget"
+                                style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;color:var(--text);font-family:var(--font-body);font-size:13px;outline:none;flex:1">
+                            <button class="btn btn-ghost" onclick="setBudget()">Set</button>
+                        </div>
+                        <div style="font-size:13px;margin-bottom:4px">
+                            <span style="color:var(--muted)">Used: </span><span id="bgt-used"
+                                style="color:var(--red);font-family:var(--font-mono)">₹0</span>
+                            <span style="color:var(--muted)"> / </span><span id="bgt-total"
+                                style="font-family:var(--font-mono)">₹0</span>
+                        </div>
+                        <div class="budget-track">
+                            <div class="budget-fill" id="bgt-bar" style="width:0%;background:var(--green)"></div>
+                        </div>
+                        <div style="font-size:11px;color:var(--muted);margin-top:4px" id="bgt-msg">Set a budget to track
+                            progress.</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Add expense manually</div>
+                        <div class="form-row" style="margin-bottom:8px">
+                            <div class="fg"><label>Amount (₹)</label><input type="number" id="e-amt" placeholder="0">
+                            </div>
+                            <div class="fg" style="flex:2"><label>Description</label><input type="text" id="e-desc"
+                                    placeholder="Zomato, Ola..."></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="fg"><label>Category</label><select id="e-cat">
+                                    <option value="food">🍽 Food</option>
+                                    <option value="transport">🚗 Transport</option>
+                                    <option value="shopping">🛍 Shopping</option>
+                                    <option value="health">💊 Health</option>
+                                    <option value="bills">💡 Bills</option>
+                                    <option value="entertainment">🎬 Entertainment</option>
+                                    <option value="other">📦 Other</option>
+                                </select></div>
+                            <div class="fg"><label>Date</label><input type="date" id="e-date"></div>
+                            <div class="fg"><label>Type</label><select id="e-type">
+                                    <option value="expense">Expense</option>
+                                    <option value="income">Income</option>
+                                </select></div>
+                            <button class="btn btn-accent" onclick="addExp()" style="margin-bottom:1px">Add</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart + Category breakdown -->
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title">Spending by category</div>
+                        <div class="chart-wrap"><canvas id="pie-chart" height="220"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Category breakdown</div>
+                        <div id="cat-breakdown">
+                            <div style="color:var(--muted);font-size:13px">No expenses yet.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transactions -->
+                <div class="card">
+                    <div class="card-title">All transactions</div>
+                    <div id="exp-list">
+                        <div style="color:var(--muted);font-size:13px;text-align:center;padding:24px">No transactions
+                            yet.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── REPORTS ─── -->
+            <div class="section" id="sec-report">
+                <div class="card">
+                    <div style="font-family:var(--font-display);font-size:1.5rem;margin-bottom:.3rem">Monthly Report
+                    </div>
+                    <div style="color:var(--muted);font-size:13px;margin-bottom:1.5rem">Auto-generated summary of your
+                        productivity & finances. Send it to yourself.</div>
+                    <div class="grid-4" style="margin-bottom:1.5rem">
+                        <div class="metric-card">
+                            <div class="metric-label">Total spent</div>
+                            <div class="metric-val" id="r-spent" style="color:var(--red)">₹0</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Goals done</div>
+                            <div class="metric-val" id="r-goals" style="color:var(--green)">0%</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Focus hrs</div>
+                            <div class="metric-val" id="r-focus" style="color:var(--accent)">0h</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-label">Days logged</div>
+                            <div class="metric-val" id="r-days" style="color:var(--amber)">0</div>
+                        </div>
+                    </div>
+                    <div class="card" style="background:var(--bg3);margin-bottom:1rem">
+                        <div class="card-title">Report preview</div>
+                        <div id="report-preview"
+                            style="font-family:var(--font-mono);font-size:11px;color:var(--muted);line-height:1.9;white-space:pre-wrap">
+                        </div>
+                    </div>
+                    <div class="card" style="background:var(--bg3);margin-bottom:1rem">
+                        <div class="card-title">Send via</div>
+                        <div class="form-row" style="margin-bottom:10px">
+                            <div class="fg"><label>Email address</label><input type="email" id="rep-email"
+                                    placeholder="you@email.com"></div>
+                            <button class="btn btn-accent" onclick="sendReport('email')">Send email</button>
+                        </div>
+                        <div class="form-row">
+                            <div class="fg"><label>Phone (WhatsApp / SMS)</label><input type="tel" id="rep-phone"
+                                    placeholder="+91 98765 43210"></div>
+                            <button class="btn btn-green" onclick="sendReport('sms')">Send SMS</button>
+                        </div>
+                        <div style="font-size:11px;color:var(--muted);margin-top:10px">In a deployed version, these use
+                            SendGrid (email) and Twilio / MSG91 (SMS). Simulated here.</div>
+                    </div>
+                    <button class="btn btn-ghost" style="width:100%" onclick="buildReport()">↻ Refresh report</button>
+                </div>
+            </div>
+
+        </div><!-- /main -->
+    </div><!-- /app -->
+
+    <!-- ─── TOAST ─── -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ═══════════════════════════════
+        //  STATE
+        // ═══════════════════════════════
+        var db = {};         // per-user keyed by email
+        var cu = null;       // current user object
+        var blocks = [], goals = [], dayLogs = {}, expenses = [];
+        var budget = 0, connectedApps = {};
+        var pieChart = null;
+        var currentDay = 'Monday';
+        var loginStep = 1;
+        var loginOTP = '';
+
+        // ─── HELPERS ───
+        function pad(n) { return n < 10 ? '0' + n : '' + n }
+        function toMins(t) { var p = t.split(':'); return +p[0] * 60 + +p[1] }
+        function fmt(n) { return '₹' + Math.round(n).toLocaleString('en-IN') }
+        function today() { var d = new Date(); return d.toISOString().slice(0, 10) }
+        function dayOfWeek() { return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date().getDay()] }
+        function toast(msg, type = 'success') { var t = document.getElementById('toast'); t.textContent = msg; t.className = 'toast show ' + (type || ''); clearTimeout(t._t); t._t = setTimeout(() => { t.classList.remove('show') }, 3000) }
+
+        // ─── PERSIST ───
+        function saveDB() { try { localStorage.setItem('fp_db', JSON.stringify(db)) } catch (e) { } }
+        function loadDB() { try { var d = localStorage.getItem('fp_db'); if (d) db = JSON.parse(d) } catch (e) { db = {} } }
+        function saveUser() {
+            if (!cu) return;
+            db[cu.email] = { ...db[cu.email], blocks, goals, dayLogs, expenses, budget, connectedApps };
+            saveDB();
+        }
+        function loadUser() {
+            var u = db[cu.email] || {};
+            blocks = u.blocks || []; goals = u.goals || []; dayLogs = u.dayLogs || {};
+            expenses = u.expenses || []; budget = u.budget || 0; connectedApps = u.connectedApps || {};
+        }
+
+        // ═══════════════════════════════
+        //  AUTH
+        // ═══════════════════════════════
+        loadDB();
+
+        function switchAuthTab(tab, el) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('auth-login').style.display = tab === 'login' ? '' : 'none';
+            document.getElementById('auth-register').style.display = tab === 'register' ? '' : 'none';
+        }
+
+        function doRegister() {
+            var name = document.getElementById('r-name').value.trim();
+            var email = document.getElementById('r-email').value.trim().toLowerCase();
+            var phone = document.getElementById('r-phone').value.trim();
+            var pass = document.getElementById('r-pass').value;
+            var bgt = parseFloat(document.getElementById('r-budget').value) || 0;
+            var err = document.getElementById('r-err');
+            if (!name || !email || !pass) { err.textContent = 'Fill in name, email and password.'; err.style.display = 'block'; return }
+            if (pass.length < 6) { err.textContent = 'Password must be at least 6 characters.'; err.style.display = 'block'; return }
+            if (db[email]) { err.textContent = 'Account already exists. Please sign in.'; err.style.display = 'block'; return }
+            db[email] = { name, email, phone, pass: btoa(pass), blocks: [], goals: [], dayLogs: {}, expenses: [], budget: bgt, connectedApps: {} };
+            saveDB();
+            toast('Account created! Please sign in.');
+            document.querySelectorAll('.auth-tab')[0].click();
+            document.getElementById('l-email').value = email;
+        }
+
+        function doLogin() {
+            var email = document.getElementById('l-email').value.trim().toLowerCase();
+            var pass = document.getElementById('l-pass').value;
+            var err = document.getElementById('l-err');
+            if (loginStep === 1) {
+                if (!email || !pass) { err.textContent = 'Enter email and password.'; err.style.display = 'block'; return }
+                var user = db[email];
+                if (!user || user.pass !== btoa(pass)) { err.textContent = 'Invalid email or password.'; err.style.display = 'block'; return }
+                loginOTP = Math.floor(100000 + Math.random() * 900000) + '';
+                err.style.display = 'none';
+                document.getElementById('l-otp-box').style.display = '';
+                document.getElementById('l-btn').textContent = 'Verify OTP';
+                loginStep = 2;
+                toast('OTP: ' + loginOTP + ' (in production this would be sent via email/SMS)', 'success');
+                return;
+            }
+            var otp = document.getElementById('l-otp').value.trim();
+            if (otp !== loginOTP) { err.textContent = 'Incorrect OTP. Try again.'; err.style.display = 'block'; return }
+            cu = db[email];
+            loadUser();
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('app').style.display = 'flex';
+            loginStep = 1;
+            document.getElementById('l-otp-box').style.display = 'none';
+            document.getElementById('l-btn').textContent = 'Continue';
+            initApp();
+        }
+
+        function doLogout() {
+            if (!confirm('Sign out?')) return;
+            saveUser();
+            cu = null; blocks = []; goals = []; dayLogs = {}; expenses = []; budget = 0; connectedApps = {};
+            document.getElementById('app').style.display = 'none';
+            document.getElementById('auth-screen').style.display = 'flex';
+            document.getElementById('l-email').value = ''; document.getElementById('l-pass').value = ''; document.getElementById('l-otp').value = '';
+            document.getElementById('l-err').style.display = 'none';
+        }
+
+        // ═══════════════════════════════
+        //  INIT
+        // ═══════════════════════════════
+        function initApp() {
+            var hr = new Date().getHours();
+            var greet = hr < 12 ? 'Good morning ☀️' : hr < 17 ? 'Good afternoon ⛅' : ' Good evening 🌙';
+            document.getElementById('dash-greeting').textContent = greet + ', ' + cu.name.split(' ')[0] + '!';
+            document.getElementById('dash-date').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('topbar-avatar').textContent = cu.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+            document.getElementById('topbar-name').textContent = cu.name.split(' ')[0];
+            document.getElementById('rep-email').value = cu.email || '';
+            document.getElementById('rep-phone').value = cu.phone || '';
+            document.getElementById('bgt-input').value = budget || '';
+            document.getElementById('e-date').value = today();
+            renderAll();
+        }
+
+        function renderAll() { renderTT(); renderGoals(); renderDayLogs(); renderExp(); updateDash(); buildReport(); }
+
+        // ═══════════════════════════════
+        //  DASHBOARD
+        // ═══════════════════════════════
+        function updateDash() {
+            var done = goals.filter(g => g.done).length;
+            document.getElementById('d-goals').textContent = done + '/' + goals.length;
+            var todayLog = dayLogs[dayOfWeek()] || {};
+            document.getElementById('d-focus').textContent = (todayLog.focus || 0) + 'h';
+            var tod = today();
+            var todaySpent = expenses.filter(e => e.date === tod && e.type === 'expense').reduce((a, e) => a + e.amt, 0);
+            document.getElementById('d-spent').textContent = fmt(todaySpent);
+            var monthSpent = expenses.filter(e => e.type === 'expense').reduce((a, e) => a + e.amt, 0);
+            document.getElementById('d-budget').textContent = fmt(Math.max(0, budget - monthSpent));
+            var tod2 = dayOfWeek();
+            var todBlocks = blocks.filter(b => b.day === tod2).sort((a, b) => toMins(a.start) - toMins(b.start));
+            var el = document.getElementById('d-schedule');
+            if (!todBlocks.length) { el.innerHTML = '<span style="color:var(--muted)">No blocks today.</span>'; return }
+            el.innerHTML = todBlocks.map(b => `<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--border)"><span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);min-width:90px">${b.start}–${b.end}</span><span class="slot c-${b.cat}">${b.task}</span></div>`).join('');
+        }
+
+        // ═══════════════════════════════
+        //  TIMETABLE
+        // ═══════════════════════════════
+        var hours = []; for (var h = 5; h < 23; h++) { hours.push(pad(h) + ':00'); hours.push(pad(h) + ':30'); }
+        var dayKeys = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+        function renderTT() {
+            var tb = document.getElementById('tt-body'); tb.innerHTML = '';
+            hours.forEach(slot => {
+                var tr = document.createElement('tr');
+                var tc = document.createElement('td'); tc.className = 'tcol'; tc.textContent = slot; tr.appendChild(tc);
+                dayKeys.forEach(day => {
+                    var td = document.createElement('td');
+                    var sm = toMins(slot);
+                    blocks.filter(b => b.day === day && toMins(b.start) <= sm && toMins(b.end) > sm).forEach(b => {
+                        var s = document.createElement('div'); s.className = 'slot c-' + b.cat; s.textContent = b.task; s.title = b.start + ' – ' + b.end;
+                        s.onclick = (() => { var bb = b; return () => { if (confirm('Remove "' + bb.task + '"?')) { blocks = blocks.filter(x => x !== bb); saveUser(); renderTT(); updateDash(); } } })();
+                        td.appendChild(s);
+                    });
+                    tr.appendChild(td);
+                });
+                tb.appendChild(tr);
+            });
+        }
+
+        function addBlock() {
+            var task = document.getElementById('tt-task').value.trim();
+            var s = document.getElementById('tt-s').value, e = document.getElementById('tt-e').value;
+            if (!task) { toast('Enter a task name', 'error'); return }
+            if (toMins(s) >= toMins(e)) { toast('End must be after start', 'error'); return }
+            blocks.push({ day: document.getElementById('tt-day').value, start: s, end: e, task, cat: document.getElementById('tt-cat').value });
+            document.getElementById('tt-task').value = '';
+            saveUser(); renderTT(); updateDash(); toast('Block added');
+        }
+
+        // ═══════════════════════════════
+        //  GOALS
+        // ═══════════════════════════════
+        function renderGoals() {
+            var el = document.getElementById('goal-list');
+            if (!goals.length) { el.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:24px">No goals yet.</div>'; updateGoalMeta(); return }
+            el.innerHTML = goals.map((g, i) => `
+    <div class="goal-row">
+      <input type="checkbox" class="goal-cb" ${g.done ? 'checked' : ''} onchange="toggleGoal(${i})">
+      <span class="goal-txt ${g.done ? 'done' : ''}">${g.text}</span>
+      <span class="cat-pill pill-${g.cat}">${g.cat}</span>
+      <span style="font-size:11px;color:var(--muted)">${g.day}</span>
+      <button class="btn btn-red" onclick="delGoal(${i})">✕</button>
+    </div>`).join('');
+            updateGoalMeta();
+        }
+        function updateGoalMeta() {
+            var t = goals.length, d = goals.filter(g => g.done).length, r = t ? Math.round(d / t * 100) : 0;
+            document.getElementById('gm-total').textContent = t;
+            document.getElementById('gm-done').textContent = d;
+            document.getElementById('gm-rate').textContent = r + '%';
+            document.getElementById('g-bar').style.width = r + '%';
+        }
+        function addGoal() {
+            var txt = document.getElementById('g-txt').value.trim();
+            if (!txt) { toast('Enter a goal', 'error'); return }
+            goals.push({ text: txt, cat: document.getElementById('g-cat').value, day: document.getElementById('g-day').value, done: false });
+            document.getElementById('g-txt').value = '';
+            saveUser(); renderGoals(); updateDash(); toast('Goal added');
+        }
+        function toggleGoal(i) { goals[i].done = !goals[i].done; saveUser(); renderGoals(); updateDash(); }
+        function delGoal(i) { goals.splice(i, 1); saveUser(); renderGoals(); updateDash(); }
+
+        // ═══════════════════════════════
+        //  DAY TRACKER
+        // ═══════════════════════════════
+        function selDay(d, el) {
+            currentDay = d;
+            document.querySelectorAll('.day-badge').forEach(b => b.classList.remove('sel'));
+            el.classList.add('sel');
+            document.getElementById('dt-title').textContent = d + ' — Log';
+            var l = dayLogs[d] || {};
+            document.getElementById('dt-focus').value = l.focus || 0;
+            document.getElementById('dt-fout').textContent = (l.focus || 0) + 'h';
+            document.getElementById('dt-energy').value = l.energy || 5;
+            document.getElementById('dt-eout').textContent = l.energy || 5;
+            document.getElementById('dt-wins').value = l.wins || '';
+            document.getElementById('dt-notes').value = l.notes || '';
+            document.getElementById('dt-saved').style.display = 'none';
+            document.querySelectorAll('.mood-btn').forEach(b => { b.classList.remove('active'); if (b.textContent === l.mood) b.classList.add('active'); });
+        }
+        function setMood(m, el) { document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); if (!dayLogs[currentDay]) dayLogs[currentDay] = {}; dayLogs[currentDay].mood = m; }
+        function saveDay() {
+            dayLogs[currentDay] = {
+                focus: +document.getElementById('dt-focus').value,
+                energy: +document.getElementById('dt-energy').value,
+                wins: document.getElementById('dt-wins').value,
+                notes: document.getElementById('dt-notes').value,
+                mood: dayLogs[currentDay] && dayLogs[currentDay].mood || ''
+            };
+            saveUser(); renderDayLogs(); updateDash();
+            document.getElementById('dt-saved').style.display = '';
+            toast('Day log saved');
+        }
+        function renderDayLogs() {
+            var el = document.getElementById('all-logs');
+            var logged = dayKeys.filter(d => dayLogs[d]);
+            if (!logged.length) { el.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:24px">No logs yet.</div>'; return }
+            el.innerHTML = logged.map(d => {
+                var l = dayLogs[d];
+                return `<div class="day-log-block"><div class="day-log-head"><div class="day-log-title">${d}</div><span style="font-size:11px;color:var(--muted)">${l.mood || ''}</span></div>
+    <div class="day-chips"><span class="day-chip">Focus: ${l.focus || 0}h</span><span class="day-chip">Energy: ${l.energy || '—'}/10</span>${l.wins ? '<span class="day-chip">' + l.wins.split('\n')[0] + '</span>' : ''}</div></div>`;
+            }).join('');
+        }
+
+        // ═══════════════════════════════
+        //  EXPENSES
+        // ═══════════════════════════════
+        var catMeta = { food: { label: 'Food & Dining', icon: '🍽', color: '#6c8eff' }, transport: { label: 'Transport', icon: '🚗', color: '#34d399' }, shopping: { label: 'Shopping', icon: '🛍', color: '#f472b6' }, health: { label: 'Health', icon: '💊', color: '#2dd4bf' }, bills: { label: 'Bills', icon: '💡', color: '#fbbf24' }, entertainment: { label: 'Entertainment', icon: '🎬', color: '#a78bfa' }, other: { label: 'Other', icon: '📦', color: '#7c8099' } };
+
+        function addExp() {
+            var amt = parseFloat(document.getElementById('e-amt').value);
+            var desc = document.getElementById('e-desc').value.trim();
+            if (!amt || !desc) { toast('Fill in amount and description', 'error'); return }
+            expenses.unshift({ amt, desc, cat: document.getElementById('e-cat').value, date: document.getElementById('e-date').value, type: document.getElementById('e-type').value, source: 'manual' });
+            document.getElementById('e-amt').value = ''; document.getElementById('e-desc').value = '';
+            saveUser(); renderExp(); updateDash(); buildReport(); toast('Expense added');
+        }
+        function quickAddExp() {
+            var amt = parseFloat(document.getElementById('q-amt').value);
+            var desc = document.getElementById('q-desc').value.trim();
+            if (!amt || !desc) { toast('Fill amount and description', 'error'); return }
+            expenses.unshift({ amt, desc, cat: document.getElementById('q-cat').value, date: today(), type: 'expense', source: 'manual' });
+            document.getElementById('q-amt').value = ''; document.getElementById('q-desc').value = '';
+            saveUser(); renderExp(); updateDash(); buildReport(); toast('Expense added');
+        }
+        function setBudget() {
+            budget = parseFloat(document.getElementById('bgt-input').value) || 0;
+            saveUser(); renderExp(); toast('Budget updated');
+        }
+        function toggleConn(app) {
+            connectedApps[app] = !connectedApps[app];
+            var el = document.getElementById('conn-' + app);
+            if (connectedApps[app]) {
+                el.textContent = 'Connected ✓'; el.className = 'connect-status conn';
+                importDemo(app); toast('Connected! Demo transactions imported.');
+            } else { el.textContent = 'Not connected'; el.className = 'connect-status disconn'; toast('Disconnected'); }
+            saveUser();
+        }
+        var demoExpenses = {
+            upi: [{ amt: 320, desc: 'Zomato order', cat: 'food' }, { amt: 150, desc: 'Ola ride', cat: 'transport' }, { amt: 89, desc: 'Netflix', cat: 'entertainment' }],
+            bank: [{ amt: 1200, desc: 'Electricity bill', cat: 'bills' }, { amt: 500, desc: 'Chemist', cat: 'health' }],
+            card: [{ amt: 2499, desc: 'Amazon shopping', cat: 'shopping' }, { amt: 450, desc: 'Fuel', cat: 'transport' }]
+        };
+        function importDemo(app) {
+            (demoExpenses[app] || []).forEach(e => {
+                expenses.unshift({ ...e, date: today(), type: 'expense', source: app });
+            });
+            saveUser(); renderExp(); updateDash(); buildReport();
+        }
+        function delExp(i) { expenses.splice(i, 1); saveUser(); renderExp(); updateDash(); buildReport(); toast('Removed'); }
+
+        function renderExp() {
+            // Transaction list
+            var el = document.getElementById('exp-list');
+            if (!expenses.length) { el.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:24px">No transactions yet.</div>'; }
+            else {
+                el.innerHTML = expenses.map((e, i) => {
+                    var m = catMeta[e.cat] || catMeta.other;
+                    return `<div class="exp-row">
+        <div class="exp-icon" style="background:${m.color}22">${m.icon}</div>
+        <div class="exp-info"><div class="exp-name">${e.desc}</div><div class="exp-meta">${m.label} · ${e.date} · ${e.source}</div></div>
+        <div class="exp-amt ${e.type === 'income' ? 'exp-inc' : ''}">${e.type === 'income' ? '+' : '−'}${fmt(e.amt)}</div>
+        <button class="btn btn-red" onclick="delExp(${i})">✕</button>
+      </div>`;
+                }).join('');
+            }
+            // Category breakdown
+            var totals = {};
+            expenses.filter(e => e.type === 'expense').forEach(e => { totals[e.cat] = (totals[e.cat] || 0) + e.amt; });
+            var totalSpent = Object.values(totals).reduce((a, b) => a + b, 0) || 1;
+            var bd = document.getElementById('cat-breakdown');
+            var cats = Object.keys(totals).sort((a, b) => totals[b] - totals[a]);
+            if (!cats.length) { bd.innerHTML = '<div style="color:var(--muted);font-size:13px">No expense data.</div>'; }
+            else {
+                bd.innerHTML = cats.map(c => {
+                    var m = catMeta[c] || catMeta.other;
+                    var pct = Math.round(totals[c] / totalSpent * 100);
+                    return `<div class="cat-bar-row"><div class="cat-bar-label">${m.icon} ${m.label}</div><div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct}%;background:${m.color}"></div></div><div class="cat-bar-val">${fmt(totals[c])}</div></div>`;
+                }).join('');
+            }
+            // Budget bar
+            var spent = expenses.filter(e => e.type === 'expense').reduce((a, e) => a + e.amt, 0);
+            document.getElementById('bgt-used').textContent = fmt(spent);
+            document.getElementById('bgt-total').textContent = fmt(budget);
+            var pct = budget ? Math.min(100, Math.round(spent / budget * 100)) : 0;
+            var bar = document.getElementById('bgt-bar');
+            bar.style.width = pct + '%';
+            bar.style.background = pct > 90 ? 'var(--red)' : pct > 70 ? 'var(--amber)' : 'var(--green)';
+            document.getElementById('bgt-msg').textContent = budget ? (pct + '% of budget used — ₹' + Math.max(0, budget - spent).toLocaleString('en-IN') + ' remaining') : 'Set a budget to track progress.';
+            // Pie chart
+            renderPie(totals);
+        }
+
+        function renderPie(totals) {
+            var labels = [], data = [], colors = [];
+            Object.keys(totals).forEach(c => {
+                var m = catMeta[c] || catMeta.other;
+                labels.push(m.label); data.push(totals[c]); colors.push(m.color);
+            });
+            if (pieChart) pieChart.destroy();
+            var ctx = document.getElementById('pie-chart').getContext('2d');
+            if (!labels.length) { ctx.clearRect(0, 0, 300, 220); return }
+            pieChart = new Chart(ctx, { type: 'doughnut', data: { labels, datasets: [{ data, backgroundColor: colors, borderColor: '#13161e', borderWidth: 3 }] }, options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#7c8099', font: { size: 11 }, boxWidth: 12, padding: 10 } } }, cutout: '65%' } });
+        }
+
+        // ═══════════════════════════════
+        //  REPORTS
+        // ═══════════════════════════════
+        function buildReport() {
+            var totalSpent = expenses.filter(e => e.type === 'expense').reduce((a, e) => a + e.amt, 0);
+            var totalIncome = expenses.filter(e => e.type === 'income').reduce((a, e) => a + e.amt, 0);
+            var done = goals.filter(g => g.done).length;
+            var rate = goals.length ? Math.round(done / goals.length * 100) : 0;
+            var totalFocus = Object.values(dayLogs).reduce((a, l) => a + (l.focus || 0), 0);
+            var daysLogged = Object.keys(dayLogs).length;
+            document.getElementById('r-spent').textContent = fmt(totalSpent);
+            document.getElementById('r-goals').textContent = rate + '%';
+            document.getElementById('r-focus').textContent = totalFocus + 'h';
+            document.getElementById('r-days').textContent = daysLogged;
+            var catTotals = {};
+            expenses.filter(e => e.type === 'expense').forEach(e => { catTotals[e.cat] = (catTotals[e.cat] || 0) + e.amt; });
+            var catLines = Object.keys(catTotals).sort((a, b) => catTotals[b] - catTotals[a]).map(c => `  ${(catMeta[c] || catMeta.other).icon} ${(catMeta[c] || catMeta.other).label.padEnd(18)} ${fmt(catTotals[c])}`).join('\n') || '  No expenses recorded.';
+            var d = new Date();
+            var report = `════════════════════════════════════
+  FLOWPLAN — MONTHLY REPORT
+  ${d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
+  User: ${cu.name} (${cu.email})
+════════════════════════════════════
+
+📊 FINANCE SUMMARY
+  Total spent:     ${fmt(totalSpent)}
+  Total income:    ${fmt(totalIncome)}
+  Monthly budget:  ${fmt(budget)}
+  Budget used:     ${budget ? Math.round(totalSpent / budget * 100) + '%' : 'Not set'}
+  Net:             ${totalIncome >= totalSpent ? '+' : ''}${fmt(totalIncome - totalSpent)}
+
+💰 SPENDING BY CATEGORY
+${catLines}
+
+🎯 GOALS
+  Total goals:     ${goals.length}
+  Completed:       ${done}
+  Completion rate: ${rate}%
+
+⏱ PRODUCTIVITY
+  Total focus hrs: ${totalFocus}h
+  Days logged:     ${daysLogged} / 7
+  Avg energy:      ${daysLogged ? Math.round(Object.values(dayLogs).reduce((a, l) => a + (l.energy || 0), 0) / daysLogged) : 0}/10
+
+════════════════════════════════════
+Generated by FlowPlan · ${new Date().toLocaleString('en-IN')}`;
+            document.getElementById('report-preview').textContent = report;
+        }
+
+        function sendReport(via) {
+            buildReport();
+            var dest = via === 'email' ? document.getElementById('rep-email').value : document.getElementById('rep-phone').value;
+            if (!dest) { toast('Enter a destination ' + via, 'error'); return }
+            toast('Report sent to ' + dest + ' via ' + (via === 'email' ? 'email' : 'SMS') + '! (simulated)', 'success');
+        }
+
+        // ═══════════════════════════════
+        //  NAVIGATION
+        // ═══════════════════════════════
+        function switchTab(id, el) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('sec-' + id).classList.add('active');
+            if (id === 'report') buildReport();
+            if (id === 'expenses') renderExp();
+        }
+    </script>
+</body>
+
+</html>
